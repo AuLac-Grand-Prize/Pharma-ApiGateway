@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+keys/*.pem
+*.log
+.DS_Store
+.vscode/
+.idea/
+coverage/
+.tsbuildinfo
