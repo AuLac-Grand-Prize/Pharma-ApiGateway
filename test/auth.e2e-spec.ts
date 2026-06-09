@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing";
 import { INestApplication, ValidationPipe } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
 import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { ZALO_VERIFIER } from "../src/modules/auth/zalo.verifier";
@@ -79,5 +80,34 @@ describe("Auth & RBAC (e2e)", () => {
       .send({ pharmacy_id: "x", sku_ids: [] });
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ ok: true });
+  });
+
+  it("forbids a patient from a default-deny stub route (403)", async () => {
+    const exch = await request(app.getHttpServer())
+      .post("/v1/auth/zalo/exchange")
+      .send({ zaloAccessToken: "patient-ok" });
+    expect(exch.status).toBe(201);
+
+    const res = await request(app.getHttpServer())
+      .post("/v1/moh/reports/controlled-drugs")
+      .set("Authorization", `Bearer ${exch.body.accessToken}`)
+      .send({});
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects an expired token (401)", async () => {
+    // Sign with the app's own JwtService so the secret/issuer/algorithm match;
+    // a negative TTL makes the token already-expired at verification time.
+    const jwt = app.get(JwtService);
+    const expired = await jwt.signAsync(
+      { sub: "ds.truong", role: "DS_TRUONG" },
+      { expiresIn: "-1s" },
+    );
+
+    const res = await request(app.getHttpServer())
+      .post("/v1/clinical/forecast")
+      .set("Authorization", `Bearer ${expired}`)
+      .send({});
+    expect(res.status).toBe(401);
   });
 });

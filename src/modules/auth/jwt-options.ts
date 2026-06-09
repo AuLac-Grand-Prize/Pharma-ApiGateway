@@ -27,9 +27,23 @@ export function buildJwtOptions(): JwtModuleOptions {
     } as unknown as JwtModuleOptions;
   }
 
-  const secret = process.env.JWT_SECRET ?? "dev-insecure-secret-change-me";
+  // Fail closed: in production we refuse to start without a real secret/keys,
+  // so a misconfigured deployment can never fall back to a source-visible
+  // default that would let anyone forge admin tokens.
+  if (!process.env.JWT_SECRET) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "JWT misconfiguration: set JWT_SECRET (HS256) or JWT_PRIVATE_KEY_PATH + " +
+          "JWT_PUBLIC_KEY_PATH (RS256). Refusing to start with an insecure default in production.",
+      );
+    }
+    // Dev/test only: a clearly-named throwaway secret so the suite still runs.
+    // Never reached in production thanks to the guard above.
+    process.env.JWT_SECRET = "dev-only-insecure-jwt-secret";
+  }
+
   return {
-    secret,
+    secret: process.env.JWT_SECRET,
     signOptions: { algorithm: "HS256", issuer, expiresIn },
     verifyOptions: { algorithms: ["HS256"], issuer },
   } as unknown as JwtModuleOptions;
