@@ -6,4 +6,8 @@ module.exports = {
   root: true,
   env: { node: true, jest: true },
   ignorePatterns: ["dist/", "node_modules/"],
+  rules: {
+    // Allow intentionally-unused params/vars prefixed with "_" (repo convention).
+    "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+  },
 };

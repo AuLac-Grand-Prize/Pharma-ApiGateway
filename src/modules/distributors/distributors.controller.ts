@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Roles } from "../../common/decorators/roles.decorator";
 
 @Controller("distributors")
+@Roles("DS_TRUONG", "DS_PHU")
 export class DistributorsController {
   @Get("catalog")
   catalog() {

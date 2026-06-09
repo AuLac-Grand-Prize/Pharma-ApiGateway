@@ -1,6 +1,7 @@
 export const configuration = () => ({
   port: Number(process.env.PORT ?? 8080),
   jwt: {
+    secret: process.env.JWT_SECRET,
     publicKeyPath: process.env.JWT_PUBLIC_KEY_PATH,
     privateKeyPath: process.env.JWT_PRIVATE_KEY_PATH,
     issuer: process.env.JWT_ISSUER,
