@@ -9,6 +9,7 @@ describe("HealthController (e2e)", () => {
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = mod.createNestApplication();
+    app.setGlobalPrefix("v1");
     await app.init();
   });
 

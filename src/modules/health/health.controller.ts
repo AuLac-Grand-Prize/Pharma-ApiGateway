@@ -1,6 +1,7 @@
 import { Controller, Get } from "@nestjs/common";
 import { HealthCheck, HealthCheckService, HttpHealthIndicator } from "@nestjs/terminus";
 import { ConfigService } from "@nestjs/config";
+import { Public } from "../../common/decorators/public.decorator";
 
 @Controller("health")
 export class HealthController {
@@ -10,6 +11,7 @@ export class HealthController {
     private config: ConfigService,
   ) {}
 
+  @Public()
   @Get()
   @HealthCheck()
   check() {
