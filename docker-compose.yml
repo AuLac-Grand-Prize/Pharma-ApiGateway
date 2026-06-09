@@ -1,0 +1,31 @@
+# Standalone dev stack for the API Gateway (gateway + Redis).
+# AI engine URLs default to the host; override to point at running engines,
+# or use the platform-wide root compose to run everything together.
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      LOG_LEVEL: info
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
+      JWT_ISSUER: pharmlink-ai
+      REDIS_URL: redis://redis:6379
+      VIETDRUGAI_URL: ${VIETDRUGAI_URL:-http://host.docker.internal:8001}
+      PRESCRIPTIONVISION_URL: ${PRESCRIPTIONVISION_URL:-http://host.docker.internal:8002}
+      PHARMAGPT_URL: ${PHARMAGPT_URL:-http://host.docker.internal:8003}
+      DEMANDFORECAST_URL: ${DEMANDFORECAST_URL:-http://host.docker.internal:8004}
+      INTERNAL_AI_TOKEN: ${INTERNAL_AI_TOKEN:-dev-internal-token}
+    depends_on:
+      redis:
+        condition: service_healthy
